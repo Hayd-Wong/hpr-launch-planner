@@ -145,6 +145,9 @@ class SimAnalysis:
     landing_north_m: float | None = None
     descent_mass_kg: float | None = None
     launch_altitude_m: float = 0.0
+    #: Drag of the bare rocket between apogee and the first deployment (e.g. waiting for a
+    #: motor-ejection delay), measured the same way as the chutes. None if deployment is at apogee.
+    predeploy_beta_m2_kg: float | None = None
     descent_phases: list[DescentPhase] = field(default_factory=list)
     wind_check: WindCheck | None = None
     wind_profile: WindProfile | None = None
@@ -268,6 +271,11 @@ def analyze_simulation(design: RocketDesign, sim: Simulation) -> SimAnalysis:
     mass = col.get("mass")
     a.descent_phases = _descent_phases(design, sim, groups, t, h, vz, az, rho, g, v_e, v_n,
                                        wind_e, wind_n, mass, a, where)
+    if groups and groups[0][0] > t_apogee + 0.1:
+        gap = (t > t_apogee + 1e-6) & (t < groups[0][0] - 1e-6)
+        beta_body, _ = _beta_samples(gap, vz, az, rho, g, v_e, v_n, wind_e, wind_n)
+        if len(beta_body) >= 3:
+            a.predeploy_beta_m2_kg = float(np.median(beta_body))
     if groups and mass is not None:
         a.descent_mass_kg = at(groups[0][0], mass)
     if a.ground_hit_velocity_ms is None:
