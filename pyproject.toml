@@ -1,0 +1,16 @@
+[project]
+name = "hpr-launch-planner"
+version = "0.1.0"
+description = "Launch-day planning tool for high-power rocket flights. Planning aid only, not a replacement for the RSO."
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+include = ["launchplanner*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-m 'not network'"
+markers = [
+    "network: calls live weather APIs (deselected by default; run with: pytest -m network)",
+]
