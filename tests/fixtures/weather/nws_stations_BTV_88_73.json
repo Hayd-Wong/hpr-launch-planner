@@ -1,0 +1,106 @@
+{
+ "features": [
+  {
+   "properties": {
+    "stationIdentifier": "KFSO",
+    "name": "Franklin County State Airport",
+    "elevation": {
+     "unitCode": "wmoUnit:m",
+     "value": 69.4944
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.09746,
+     44.9402808
+    ]
+   }
+  },
+  {
+   "properties": {
+    "stationIdentifier": "KPBG",
+    "name": "Plattsburgh International Airport ",
+    "elevation": {
+     "unitCode": "wmoUnit:m",
+     "value": 71.9328
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.46667,
+     44.65
+    ]
+   }
+  },
+  {
+   "properties": {
+    "stationIdentifier": "KBTV",
+    "name": "Burlington, Burlington International Airport",
+    "elevation": {
+     "unitCode": "wmoUnit:m",
+     "value": 100.8888
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.15028,
+     44.46806
+    ]
+   }
+  },
+  {
+   "properties": {
+    "stationIdentifier": "KMVL",
+    "name": "Morrisville-Stowe State Airport",
+    "elevation": {
+     "unitCode": "wmoUnit:m",
+     "value": 216.1032
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.61625,
+     44.53589
+    ]
+   }
+  },
+  {
+   "properties": {
+    "stationIdentifier": "KEFK",
+    "name": "Northeast Kingdom International Airport",
+    "elevation": {
+     "unitCode": "wmoUnit:m",
+     "value": 284.6832
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.23593,
+     44.88846
+    ]
+   }
+  },
+  {
+   "properties": {
+    "stationIdentifier": "KMPV",
+    "name": "Barre / Montpelier, Knapp State Airport",
+    "elevation": {
+     "unitCode": "wmoUnit:m",
+     "value": 355.092
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.56611,
+     44.20472
+    ]
+   }
+  }
+ ]
+}

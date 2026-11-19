@@ -77,7 +77,7 @@ class WindProfile:
         span = t[-1] - t[0]
         return float(np.trapezoid(e, t) / span), float(np.trapezoid(n, t) / span)
 
-    # -- perturbations (Monte Carlo) ----------------------------------------
+    # -- adjustments (matching a field measurement, what-if winds) ----------
 
     def scaled(self, factor: float) -> "WindProfile":
         return WindProfile(self.height_agl_m, self.east_ms * factor, self.north_ms * factor,

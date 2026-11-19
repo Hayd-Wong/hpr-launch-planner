@@ -1,0 +1,12 @@
+{
+ "properties": {
+  "gridId": "BTV",
+  "gridX": 88,
+  "gridY": 73,
+  "forecastGridData": "https://api.weather.gov/gridpoints/BTV/88,73",
+  "forecastHourly": "https://api.weather.gov/gridpoints/BTV/88,73/forecast/hourly",
+  "observationStations": "https://api.weather.gov/gridpoints/BTV/88,73/stations",
+  "timeZone": "America/New_York",
+  "relativeLocation": {"properties": {"city": "St. Albans", "state": "VT"}}
+ }
+}

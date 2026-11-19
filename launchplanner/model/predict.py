@@ -1,7 +1,7 @@
 """One deterministic prediction: rail exit -> apogee (weathercocking) -> descent -> landing.
 
 This module ties the pieces together for a chosen rocket, simulation, wind profile
-and atmosphere. Monte Carlo (next step) calls the same pieces with perturbed inputs.
+and atmosphere. The launch-window planner calls it once per forecast hour.
 """
 
 from __future__ import annotations

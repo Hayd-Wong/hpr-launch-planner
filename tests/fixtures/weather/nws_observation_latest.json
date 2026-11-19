@@ -1,0 +1,52 @@
+{
+ "properties": {
+  "stationId": "KFSO",
+  "stationName": "Franklin County State Airport",
+  "timestamp": "2026-11-19T21:35:00+00:00",
+  "textDescription": "Clear",
+  "temperature": {
+   "unitCode": "wmoUnit:degC",
+   "value": 13,
+   "qualityControl": "V"
+  },
+  "dewpoint": {
+   "unitCode": "wmoUnit:degC",
+   "value": 1,
+   "qualityControl": "V"
+  },
+  "windDirection": {
+   "unitCode": "wmoUnit:degree_(angle)",
+   "value": 180,
+   "qualityControl": "V"
+  },
+  "windSpeed": {
+   "unitCode": "wmoUnit:km_h-1",
+   "value": 9.36,
+   "qualityControl": "V"
+  },
+  "windGust": {
+   "unitCode": "wmoUnit:km_h-1",
+   "value": null,
+   "qualityControl": "Z"
+  },
+  "visibility": {
+   "unitCode": "wmoUnit:m",
+   "value": 16090,
+   "qualityControl": "C"
+  },
+  "cloudLayers": [
+   {
+    "base": {
+     "unitCode": "wmoUnit:m",
+     "value": null
+    },
+    "amount": "CLR"
+   }
+  ],
+  "barometricPressure": {
+   "unitCode": "wmoUnit:Pa",
+   "value": 102410,
+   "qualityControl": "V"
+  }
+ }
+}

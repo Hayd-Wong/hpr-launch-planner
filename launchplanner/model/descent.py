@@ -192,7 +192,7 @@ def layer_descent(start_altitude_m: float, phases: list[RecoveryPhase], wind: Wi
 
 
 # ---------------------------------------------------------------------------
-# 2) Full model (vectorised so Monte Carlo can run many cases at once)
+# 2) Full model (vectorised, so several descents can run at once)
 # ---------------------------------------------------------------------------
 
 
@@ -205,7 +205,7 @@ def integrate_descent(alt0, east0, north0, v_east0, v_north0, v_up0, betas, open
     alt0..v_up0 : arrays (N,), the starting state of each run
     betas       : array (P, N), beta of phase p for run n
     open_alts   : array (P,), opening altitude of each phase (phase 0 opens at the start)
-    wind_scale, wind_rotation_deg : per-run perturbations of the wind profile
+    wind_scale, wind_rotation_deg : optional per-run adjustments of the wind profile
     free_fall_s : seconds before phase 0 opens (a deployment delay after apogee)
     free_fall_beta : the bare rocket's beta during that delay (0 = no drag)
 
@@ -232,7 +232,7 @@ def integrate_descent(alt0, east0, north0, v_east0, v_north0, v_up0, betas, open
     def deriv(idx, hh, vve, vvn, vvz, beta):
         hh = np.maximum(hh, 0.0)
         w_e, w_n = wind.at(hh)
-        # Per-run perturbation: rotate by d (compass sense) and scale.
+        # Optional per-run adjustment: rotate by d (compass sense) and scale.
         c, s, k = cos_r[idx], sin_r[idx], scale[idx]
         w_e, w_n = k * (w_e * c + w_n * s), k * (-w_e * s + w_n * c)
         u_e, u_n = vve - w_e, vvn - w_n                     # velocity relative to the air
