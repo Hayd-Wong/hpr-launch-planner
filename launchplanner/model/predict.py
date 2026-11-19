@@ -88,14 +88,30 @@ def predict(design: RocketDesign | None, analysis: SimAnalysis, wind: WindProfil
             weathercock: WeathercockModel | None = None, rail_length_m: float | None = None,
             surface_wind_ms: float | None = None, gust_ms: float | None = None, button_offset_m: float = 0.0,
             layer_m: float = DEFAULT_LAYER_M, gravity: float = G0, dt_max: float = 0.05,
-            descent_mass_kg: float | None = None) -> Prediction:
+            descent_mass_kg: float | None = None, descent_rate_factor: float = 1.0,
+            weathercock_factor: float = 1.0) -> Prediction:
+    """Rail exit, apogee and descent for one wind profile.
+
+    descent_rate_factor and weathercock_factor are per-rocket tuning from the flight log
+    (1.0 = as simulated). Descent rates scale as v_t ~ 1/sqrt(beta), so a rate factor r
+    divides beta by r^2.
+    """
     phases, notes = plan_phases(analysis, design, descent_mass_kg)
     if not phases:
         raise ValueError("No recovery phases: this rocket needs descent rates (a saved sim, or chute "
                          "sizes plus descent mass).")
+    if descent_rate_factor != 1.0:
+        phases = [RecoveryPhase(p.name, p.beta_m2_kg / descent_rate_factor**2, p.deploy_altitude_m, p.source)
+                  for p in phases]
+        notes.append(f"Descent rates tuned x{descent_rate_factor:.2f} from the flight log.")
     model = weathercock
     if model is None and analysis.weathercock is not None:
         model = WeathercockModel.from_calibrations([analysis.weathercock])
+    if model is not None and weathercock_factor != 1.0:
+        f = weathercock_factor
+        model = WeathercockModel(model.k1 * f, model.k2 * f, model.c1 * f, model.c2 * f, model.cross_per_ms * f,
+                                 model.crossvel_per_ms * f, model.calibration_winds_ms)
+        notes.append(f"Weathercocking tuned x{f:.2f} from the flight log.")
     apogee = apogee_state(model, analysis, wind)
     notes += apogee.notes
     free_fall = deployment_delay_s(analysis)

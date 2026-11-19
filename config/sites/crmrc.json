@@ -1,0 +1,39 @@
+{
+  "id": "crmrc",
+  "name": "CRMRC - Maquam Shore Rd, St. Albans, VT",
+  "description": "Champlain Region Model Rocket Club field on Maquam Shore Rd (VT-36), St. Albans, VT.",
+  "timezone": "America/New_York",
+  "elevation_ft": 110.0,
+  "elevation_placeholder": true,
+  "waiver_ceiling_ft": 10000.0,
+  "waiver_reference": "AGL",
+  "magnetic_declination_deg": -14.0,
+  "pads": [
+    {"name": "HPR pad", "lat": 44.83, "lon": -73.15, "placeholder": true}
+  ],
+  "rails": [
+    {"name": "6 ft rod", "length_ft": 6.0},
+    {"name": "8 ft 1010 rail", "length_ft": 8.0},
+    {"name": "10 ft 1010 rail", "length_ft": 10.0},
+    {"name": "12 ft 1515 rail", "length_ft": 12.0}
+  ],
+  "rails_placeholder": true,
+  "hazards": {
+    "type": "FeatureCollection",
+    "features": [
+      {"type": "Feature", "geometry": null,
+       "properties": {"id": "lake", "name": "Lake Champlain shoreline (W/NW)", "kind": "water",
+                      "warn_ft": 300.0, "fail_ft": 50.0, "notes": "Draw the water as an area so landing in it counts as inside."}},
+      {"type": "Feature", "geometry": null,
+       "properties": {"id": "vt36", "name": "Maquam Shore Rd / VT-36 (runs NNW past the entrance)", "kind": "road",
+                      "warn_ft": 500.0, "fail_ft": 150.0, "notes": ""}},
+      {"type": "Feature", "geometry": null,
+       "properties": {"id": "trees", "name": "Tree lines", "kind": "trees",
+                      "warn_ft": 150.0, "fail_ft": 0.0, "notes": ""}},
+      {"type": "Feature", "geometry": null,
+       "properties": {"id": "buildings", "name": "Buildings", "kind": "building",
+                      "warn_ft": 500.0, "fail_ft": 200.0, "notes": ""}}
+    ]
+  },
+  "notes": "Pad coordinates, field elevation and rail lengths are placeholders. Set them on the Sites page (pad lat/lon from Google Maps), and draw the hazards on the map."
+}
