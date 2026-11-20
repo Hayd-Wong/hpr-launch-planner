@@ -12,8 +12,14 @@ from launchplanner.ork import parse_ork_file
 
 FIXTURES = Path(__file__).parent / "fixtures"
 ORK_DIR = FIXTURES / "ork"
-DRAGO_PATH = ORK_DIR / "drago_3_xl.ork"
 EXAMPLE_PATHS = sorted((ORK_DIR / "openrocket_24.12").glob("*.ork"))
+#: Public reference rocket: OpenRocket's bundled dual-deploy example (drogue at apogee, main at 500 ft).
+DUAL_PATH = ORK_DIR / "openrocket_24.12" / "Dual parachute deployment.ork"
+#: The author's own Drago 3 XL design. It is NOT in the public repository; tests that need it
+#: are skipped when the file isn't present.
+DRAGO_PATH = ORK_DIR / "drago_3_xl.ork"
+HAVE_DRAGO = DRAGO_PATH.exists()
+needs_drago = pytest.mark.skipif(not HAVE_DRAGO, reason="the author's Drago 3 XL design isn't in the public repo")
 
 
 def inner_xml(path: Path) -> bytes:
@@ -145,5 +151,13 @@ def minimal_xml(
 
 @pytest.fixture(scope="session")
 def drago():
-    """The Drago 3 XL design, parsed once per test session."""
+    """The author's Drago 3 XL design, parsed once per test session (skipped if not present)."""
+    if not HAVE_DRAGO:
+        pytest.skip("the author's Drago 3 XL design isn't in the public repo")
     return parse_ork_file(DRAGO_PATH)
+
+
+@pytest.fixture(scope="session")
+def dual():
+    """OpenRocket's 'Dual parachute deployment' example, parsed once per test session."""
+    return parse_ork_file(DUAL_PATH)

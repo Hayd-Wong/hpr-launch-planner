@@ -42,7 +42,8 @@ def fetch_conditions(cache: HttpCache, lat: float, lon: float, elevation_m: floa
     except WeatherError as exc:
         messages.append(f"Open-Meteo winds aloft unavailable: {exc}")
     for label, fetched in (("NWS", nws_fetched), ("Open-Meteo", om_fetched)):
-        if fetched is not None and fetched.stale:
+        # Only worth a message when we tried the network and fell back; offline=True is deliberate.
+        if fetched is not None and fetched.stale and not offline:
             messages.append(f"{label}: no connection, using the copy saved {fetched.age_s / 3600:.1f} h ago.")
     if not nws_hours and not om_hours:
         raise WeatherError("No forecast available (both services unreachable and nothing cached). "

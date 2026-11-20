@@ -4,9 +4,18 @@ __pycache__/
 *.pyc
 .pytest_cache/
 
-# Runtime data (rocket library, cached forecasts, generated reports)
+# Runtime data (rocket library, cached forecasts and map tiles, generated reports)
 data/
 reports/
+
+# Private designs: keep your own .ork files here (or anywhere under data/) - never committed
+tests/fixtures/ork/private/
+tests/fixtures/ork/drago_3_xl.ork
+
+# Local tool settings
+.claude/
+.agents/
+.streamlit/secrets.toml
 
 # OS / editor
 .DS_Store

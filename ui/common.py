@@ -38,7 +38,7 @@ def app_settings() -> dict:
     values = dict(DEFAULT_APP)
     if APP_CONFIG.exists():
         try:
-            values.update(json.loads(APP_CONFIG.read_text()))
+            values.update(json.loads(APP_CONFIG.read_text(encoding="utf-8")))
         except ValueError:
             pass
     return values
@@ -46,7 +46,7 @@ def app_settings() -> dict:
 
 def save_app_settings(values: dict) -> None:
     APP_CONFIG.parent.mkdir(parents=True, exist_ok=True)
-    APP_CONFIG.write_text(json.dumps({k: values[k] for k in DEFAULT_APP if k in values}, indent=2) + "\n")
+    APP_CONFIG.write_text(json.dumps({k: values[k] for k in DEFAULT_APP if k in values}, indent=2) + "\n", encoding="utf-8")
 
 
 def user_agent(settings: dict) -> str:
@@ -131,9 +131,10 @@ def local(dt: datetime, tz: str) -> datetime:
 
 
 def time_label(dt: datetime, tz: str) -> str:
-    t = local(dt, tz)
-    return t.strftime("%a %b %-d, %-I:%M %p")
+    t = local(dt, tz)   # built by hand: "%-d"/"%-I" don't exist on Windows
+    return f"{t:%a %b} {t.day}, {t.hour % 12 or 12}:{t:%M %p}"
 
 
 def hour_label(dt: datetime, tz: str) -> str:
-    return local(dt, tz).strftime("%-I %p")
+    t = local(dt, tz)
+    return f"{t.hour % 12 or 12} {t:%p}"

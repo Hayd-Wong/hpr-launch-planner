@@ -163,6 +163,18 @@ def test_ground_hit(drago, analyses):
     assert s3.status == "warn" and "Main Parachute" in s3.detail
 
 
+def test_full_evaluation_on_example_rocket(dual, site):
+    """Every check runs on OpenRocket's dual-deploy example; the CRMRC placeholders keep it off GO."""
+    a = analyze_simulation(dual, dual.simulation("Simulation 2"))
+    result = ck.evaluate(conditions=cond(wind_mph=8.0), prediction=_predict(a, dual, 8.0, rail_ft=10.0),
+                         analysis=a, site=site, hazards=[], thresholds=T, rail_name="10 ft rail")
+    statuses = by_status(result.results)
+    assert {"wind", "gust", "clouds", "visibility", "precip", "waiver", "rail_exit", "rail_aoa", "stability",
+            "delay", "ground"} <= set(statuses)
+    assert statuses["wind"] == "pass" and statuses["pad"] == "warn"
+    assert result.overall in ("CAUTION", "NO-GO")
+
+
 def test_full_evaluation_lists_reasons(drago, analyses, site):
     a = analyses["L1 Flight"]
     p = _predict(a, drago, 8.0)

@@ -5,10 +5,32 @@ import pytest
 
 from launchplanner.ork import OrkFormatError, parse_ork_bytes, parse_ork_file
 from launchplanner.ork.parser import parse_number
-from tests.conftest import DRAGO_PATH, EXAMPLE_PATHS, LEGACY_XML, minimal_xml
+from tests.conftest import DUAL_PATH, EXAMPLE_PATHS, LEGACY_XML, minimal_xml
 
 # ---------------------------------------------------------------------------
-# Your Drago 3 XL file (OpenRocket 24.12, zip)
+# OpenRocket's dual-deploy example (public reference rocket)
+# ---------------------------------------------------------------------------
+
+
+def test_example_dual_deploy_rocket(dual):
+    assert dual.name == "Dual parachute deployment"
+    assert dual.file_format == "zip" and dual.openrocket_version == "OpenRocket 24.12"
+    drogue = next(d for d in dual.recovery_devices if d.deploy.event == "apogee")
+    main = next(d for d in dual.recovery_devices if d.deploy.event == "altitude")
+    assert drogue.diameter_m == pytest.approx(0.3048) and drogue.cd == pytest.approx(0.61)   # 12 in, Cd 0.61
+    assert main.diameter_m == pytest.approx(1.0668) and main.cd == pytest.approx(1.5)        # 42 in, Cd 1.5
+    assert main.deploy.altitude_m == pytest.approx(152.4)                                    # 500 ft
+    assert len(dual.simulations) == 6
+    sim = dual.simulation("Simulation 1")
+    c = sim.conditions
+    assert (c.rail_length_m, c.wind_speed_ms, c.wind_from_deg) == pytest.approx((3.048, 2.0, 90.0))
+    assert sim.summary.max_altitude_m == pytest.approx(592.721)
+    assert [e.kind for e in sim.main_branch.events_of("recoverydevicedeployment")] == ["recoverydevicedeployment"] * 2
+
+
+# ---------------------------------------------------------------------------
+# The author's Drago 3 XL file (OpenRocket 24.12, zip). Not in the public repo:
+# these tests skip unless tests/fixtures/ork/drago_3_xl.ork is present.
 # ---------------------------------------------------------------------------
 
 L1_CONFIG = "2f8064f7-e396-4a05-ad29-3027df8ce291"   # "L1 cert flight" = AeroTech I229T
@@ -203,5 +225,5 @@ def test_parse_number(text, expected):
     assert parse_number(text) == expected
 
 
-def test_drago_parses_from_path_string():
-    assert parse_ork_file(str(DRAGO_PATH)).name == "Drago 3 XL Cert"
+def test_parses_from_path_string():
+    assert parse_ork_file(str(DUAL_PATH)).name == "Dual parachute deployment"

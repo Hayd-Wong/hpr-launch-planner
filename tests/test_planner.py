@@ -22,15 +22,15 @@ def site():
 
 
 @pytest.fixture(scope="module")
-def selection(drago):
-    a = analyze_simulation(drago, drago.simulation("Simulation 3"))
-    return RocketSelection("Drago 3 XL - Simulation 3", drago, a)
+def selection(dual):
+    a = analyze_simulation(dual, dual.simulation("Simulation 2"))
+    return RocketSelection("Dual deploy example - Simulation 2", dual, a)
 
 
 @pytest.fixture(scope="module")
 def forecast_hours():
-    n = nws.parse_gridpoint(json.loads((W / "nws_gridpoint_BTV_88_73.json").read_text()))
-    o = openmeteo.parse_forecast(json.loads((W / "openmeteo_44.83_-73.15.json").read_text()), 33.5)
+    n = nws.parse_gridpoint(json.loads((W / "nws_gridpoint_BTV_88_73.json").read_text(encoding="utf-8")))
+    o = openmeteo.parse_forecast(json.loads((W / "openmeteo_44.83_-73.15.json").read_text(encoding="utf-8")), 33.5)
     hours = merge_forecasts(n, o)
     start, end = datetime(2026, 11, 19, 14, tzinfo=timezone.utc), datetime(2026, 11, 19, 21, tzinfo=timezone.utc)
     return [h for h in hours if start <= h.time <= end]

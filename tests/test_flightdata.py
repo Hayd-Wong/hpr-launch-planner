@@ -82,16 +82,32 @@ def test_zero_delay_fires_at_burnout(drago):
     assert not a.motor_ejection_primary    # the chutes deploy electronically
 
 
-def test_reversed_wind_convention_is_detected(drago):
+def test_reversed_wind_convention_is_detected(dual):
     """A file whose wind direction means 'toward' instead of 'from' gets caught and corrected."""
-    sim = copy.deepcopy(drago.simulation("Simulation 3"))
+    good = analyze_simulation(dual, dual.simulation("Simulation 2"))
+    sim = copy.deepcopy(dual.simulation("Simulation 2"))
     sim.conditions.wind_from_deg = 270.0
     sim.main_branch.columns["wind_direction"] = sim.main_branch.columns["wind_direction"] + math.pi
-    a = analyze_simulation(drago, sim)
+    a = analyze_simulation(dual, sim)
     assert a.wind_check.agrees is False
     assert a.wind_check.used_from_deg == pytest.approx(90.0)
-    assert a.descent_phases[0].beta_m2_kg == pytest.approx(0.8 * A_DROGUE / 6.610, rel=2e-3)
-    assert a.weathercock.upwind_offset_m == pytest.approx(42.65, abs=0.05)
+    assert a.descent_phases[0].beta_m2_kg == pytest.approx(good.descent_phases[0].beta_m2_kg, rel=1e-9)
+    assert a.weathercock.upwind_offset_m == pytest.approx(good.weathercock.upwind_offset_m, abs=1e-9)
+
+
+def test_example_dual_deploy_analysis(dual):
+    """Every sim of OpenRocket's dual-deploy example: two descent phases, wind direction
+    confirmed, weathercocking calibrated, rail exit consistent with OpenRocket's summary."""
+    for sim in dual.simulations:
+        a = analyze_simulation(dual, sim)
+        drogue, both = a.descent_phases
+        assert drogue.trigger.event == "apogee"
+        assert both.trigger.event == "altitude" and both.trigger.altitude_m == pytest.approx(152.4)
+        assert a.wind_check.agrees is True and a.wind_check.used_from_deg == pytest.approx(90.0)
+        assert a.weathercock is not None and a.weathercock.upwind_offset_m > 0
+        assert a.rail_exit_velocity_ms == pytest.approx(sim.summary.rail_exit_velocity_ms, rel=0.05)
+        assert both.descent_rate_ms(1.225) < drogue.descent_rate_ms(1.225)   # the main slows it down
+        assert a.landing_east_m is not None and a.stability_rail_exit_cal > 1.0
 
 
 def test_drag_measured_for_every_example_rocket():

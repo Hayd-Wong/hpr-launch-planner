@@ -67,14 +67,15 @@ def test_offline_without_tiles_still_draws(tmp_path):
 
 
 @pytest.fixture(scope="module")
-def plans(drago):
+def plans(dual):
     site = SiteStore(ROOT / "config" / "sites").get("crmrc")
     road = next(h for h in site.hazards if h.kind == "road")
     pad = site.pad()
     frame = site.frame(pad)
     a, b = frame.to_latlon(250.0, -600.0), frame.to_latlon(150.0, 600.0)
     road.geometry = {"type": "LineString", "coordinates": [[a[1], a[0]], [b[1], b[0]]]}
-    sel = RocketSelection("Drago 3 XL - Simulation 3", drago, analyze_simulation(drago, drago.simulation("Simulation 3")))
+    sel = RocketSelection("Dual deploy example - Simulation 2", dual,
+                          analyze_simulation(dual, dual.simulation("Simulation 2")))
     hours = [manual_conditions(datetime(2026, 11, 21, h, tzinfo=timezone.utc), mph_to_ms(4.0 + h % 5), 300.0)
              for h in range(14, 18)]
     return site, sel, plan_window(sel, site, pad, site.rails[1], hours, default_thresholds())

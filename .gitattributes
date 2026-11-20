@@ -1,0 +1,7 @@
+# Rocket designs are zip/gzip archives
+*.ork binary
+
+# Launchers: shell scripts need LF; the Windows batch file is stored with CRLF as-is
+*.sh text eol=lf
+*.command text eol=lf
+*.bat -text

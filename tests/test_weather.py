@@ -27,7 +27,7 @@ FIELD_ELEV = 33.5
 
 
 def load(name):
-    return json.loads((W / name).read_text())
+    return json.loads((W / name).read_text(encoding="utf-8"))
 
 
 def utc(*args):

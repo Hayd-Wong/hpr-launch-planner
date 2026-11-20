@@ -182,15 +182,15 @@ class SiteStore:
     def list(self) -> list[Site]:
         if not self.directory.exists():
             return []
-        return [Site.from_dict(json.loads(p.read_text())) for p in sorted(self.directory.glob("*.json"))]
+        return [Site.from_dict(json.loads(p.read_text(encoding="utf-8"))) for p in sorted(self.directory.glob("*.json"))]
 
     def get(self, site_id: str) -> Site:
-        return Site.from_dict(json.loads(self.path(site_id).read_text()))
+        return Site.from_dict(json.loads(self.path(site_id).read_text(encoding="utf-8")))
 
     def save(self, site: Site) -> Path:
         self.directory.mkdir(parents=True, exist_ok=True)
         path = self.path(site.id)
-        path.write_text(json.dumps(site.to_dict(), indent=2) + "\n")
+        path.write_text(json.dumps(site.to_dict(), indent=2) + "\n", encoding="utf-8")
         return path
 
 

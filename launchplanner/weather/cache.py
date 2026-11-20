@@ -58,7 +58,7 @@ class HttpCache:
         if path is None or not path.exists():
             return None
         try:
-            return json.loads(path.read_text())
+            return json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return None
 
@@ -84,7 +84,7 @@ class HttpCache:
             raise WeatherError(f"Couldn't reach {url.split('/')[2]}: {exc}") from exc
         if path is not None:
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps({"url": url, "params": params, "fetched_at": now, "data": data}))
+            path.write_text(json.dumps({"url": url, "params": params, "fetched_at": now, "data": data}), encoding="utf-8")
         return Fetched(data, now, False, False, url)
 
     def clear(self) -> int:

@@ -36,6 +36,11 @@ PHASE_COLORS = ["#ff9800", "#29b6f6", "#ce93d8", "#a5d6a7"]
 NICE_FT = [50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000]
 
 
+def _hour(t: datetime) -> str:
+    """'2 PM' on every OS (strftime's "%-I" doesn't exist on Windows)."""
+    return f"{t.hour % 12 or 12} {t:%p}"
+
+
 def build_report(plan, selection, site, pad, rail, *, plans=None, tile_cache_dir=None,
                  user_agent: str = DEFAULT_USER_AGENT, offline: bool = False, session=None) -> tuple[bytes, bytes]:
     """Return (PDF bytes, PNG bytes)."""
@@ -354,7 +359,7 @@ def render_figure(plan, selection, site, pad, rail, *, plans=None, tile_cache_di
     _checks(fig, [0.04, 0.115, 0.92, 0.27], plan.gonogo.results)
 
     if plans and len(plans) > 1:
-        window = "   ".join(f"{p.conditions.time.astimezone(tz):%-I %p} {p.gonogo.overall}" for p in plans)
+        window = "   ".join(f"{_hour(p.conditions.time.astimezone(tz))} {p.gonogo.overall}" for p in plans)
         fig.text(0.04, 0.097, textwrap.shorten("Launch window: " + window, 190), fontsize=6.3, color="#424242")
     fig.text(0.04, 0.062, "Flier: ______________________________   Cert level: ________   Date: ______________",
              fontsize=8)

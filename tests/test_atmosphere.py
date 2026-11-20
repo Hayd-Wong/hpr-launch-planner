@@ -2,7 +2,6 @@ import numpy as np
 import pytest
 
 from launchplanner.atmosphere import Atmosphere, ConstantDensity, isa_at_elevation
-from launchplanner.ork.flightdata import analyze_simulation  # noqa: F401  (import check)
 
 
 def test_isa_sea_level():
@@ -43,9 +42,10 @@ def test_vector_and_scalar_inputs():
     assert ConstantDensity(1.1).density(5.0) == 1.1
 
 
-def test_matches_openrocket_air_density(drago):
-    """Our ISA reproduces the density OpenRocket recorded during the Drago 'Simulation 4' flight."""
-    branch = drago.simulation("Simulation 4").main_branch
+def test_matches_openrocket_air_density(dual):
+    """Our ISA reproduces the density OpenRocket recorded on a flight to 7,300 ft
+    (the dual-deploy example's 'Simulation 3')."""
+    branch = dual.simulation("Simulation 3").main_branch
     h, rho = branch.get("altitude"), branch.get("air_density")
     ok = h > 0
     np.testing.assert_allclose(Atmosphere().density(h[ok]), rho[ok], rtol=1e-3)

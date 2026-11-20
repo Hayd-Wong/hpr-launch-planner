@@ -82,7 +82,7 @@ def load_thresholds(path: Path | str | None) -> dict[str, float]:
     values = default_thresholds()
     if path is not None and Path(path).exists():
         try:
-            stored = json.loads(Path(path).read_text())
+            stored = json.loads(Path(path).read_text(encoding="utf-8"))
         except ValueError:
             stored = {}
         for key, value in stored.items():
@@ -94,7 +94,7 @@ def load_thresholds(path: Path | str | None) -> dict[str, float]:
 def save_thresholds(path: Path | str, values: dict[str, float]) -> None:
     keep = {k: float(v) for k, v in values.items() if k in default_thresholds()}
     Path(path).parent.mkdir(parents=True, exist_ok=True)
-    Path(path).write_text(json.dumps(keep, indent=2) + "\n")
+    Path(path).write_text(json.dumps(keep, indent=2) + "\n", encoding="utf-8")
 
 
 @dataclass

@@ -6,33 +6,34 @@ from launchplanner.wind import WindProfile
 
 
 @pytest.fixture(scope="module")
-def sim3(drago):
-    return analyze_simulation(drago, drago.simulation("Simulation 3"))
+def sim(dual):
+    """OpenRocket's dual-deploy example, 'Simulation 2': 2 m/s wind from the east."""
+    return analyze_simulation(dual, dual.simulation("Simulation 2"))
 
 
 @pytest.fixture(scope="module")
-def model(sim3):
-    return WeathercockModel.from_calibrations([sim3.weathercock])
+def model(sim):
+    return WeathercockModel.from_calibrations([sim.weathercock])
 
 
-def test_reproduces_the_sim_at_its_own_wind(sim3, model):
-    s = apogee_state(model, sim3, sim3.wind_profile)
-    assert (s.east_m, s.north_m) == pytest.approx((sim3.apogee_east_m, sim3.apogee_north_m), abs=0.01)
-    assert s.v_east_ms == pytest.approx(5.20, abs=0.02)
-    assert s.altitude_m == pytest.approx(316.4, abs=0.1)
+def test_reproduces_the_sim_at_its_own_wind(sim, model):
+    s = apogee_state(model, sim, sim.wind_profile)
+    assert (s.east_m, s.north_m) == pytest.approx((sim.apogee_east_m, sim.apogee_north_m), abs=0.01)
+    assert s.v_east_ms == pytest.approx(sim.weathercock.upwind_velocity_ms, abs=0.01)
+    assert s.altitude_m == pytest.approx(sim.apogee_m)
     assert not s.notes
 
 
-def test_offset_scales_with_wind_speed(sim3, model):
-    s = apogee_state(model, sim3, WindProfile.constant(4.0, 90.0))   # twice the sim's wind
-    assert s.east_m == pytest.approx(2 * 42.65, abs=0.1)
+def test_offset_scales_with_wind_speed(sim, model):
+    s = apogee_state(model, sim, WindProfile.constant(4.0, 90.0))   # twice the sim's wind
+    assert s.east_m == pytest.approx(2 * sim.weathercock.upwind_offset_m, abs=0.05)
 
 
-def test_offset_points_into_the_wind(sim3, model):
-    s = apogee_state(model, sim3, WindProfile.constant(2.0, 0.0))    # north wind -> apogee to the north
-    assert s.north_m == pytest.approx(42.65, abs=0.05)
+def test_offset_points_into_the_wind(sim, model):
+    s = apogee_state(model, sim, WindProfile.constant(2.0, 0.0))    # north wind -> apogee to the north
+    assert s.north_m == pytest.approx(sim.weathercock.upwind_offset_m, abs=0.05)
     assert abs(s.east_m) < 0.05
-    assert s.v_north_ms == pytest.approx(5.20, abs=0.02)
+    assert s.v_north_ms == pytest.approx(sim.weathercock.upwind_velocity_ms, abs=0.02)
 
 
 def test_two_winds_fit_a_curve():
@@ -44,20 +45,20 @@ def test_two_winds_fit_a_curve():
     assert m.velocity_ms(6.0) == pytest.approx(14.0)
 
 
-def test_extrapolation_warning(sim3, model):
-    s = apogee_state(model, sim3, WindProfile.constant(9.0, 90.0))   # 4.5x the sim's 2 m/s
+def test_extrapolation_warning(sim, model):
+    s = apogee_state(model, sim, WindProfile.constant(9.0, 90.0))   # 4.5x the sim's 2 m/s
     assert any("extrapolated" in n for n in s.notes)
 
 
-def test_no_calibration_keeps_apogee_over_pad(sim3):
-    s = apogee_state(None, sim3, WindProfile.constant(5.0, 0.0))
+def test_no_calibration_keeps_apogee_over_pad(sim):
+    s = apogee_state(None, sim, WindProfile.constant(5.0, 0.0))
     assert (s.east_m, s.north_m) == (0.0, 0.0)
     assert s.notes
 
 
-def test_mean_wind_over_ascent(sim3):
+def test_mean_wind_over_ascent(sim):
     const = WindProfile.constant(3.0, 180.0)
-    assert ascent_mean_wind(const, sim3) == pytest.approx(const.at(0.0))
-    sheared = WindProfile.from_speed_direction([0.0, 316.0], [0.0, 10.0], [90.0, 90.0])
-    east, _ = ascent_mean_wind(sheared, sim3)
+    assert ascent_mean_wind(const, sim) == pytest.approx(const.at(0.0))
+    sheared = WindProfile.from_speed_direction([0.0, sim.apogee_m], [0.0, 10.0], [90.0, 90.0])
+    east, _ = ascent_mean_wind(sheared, sim)
     assert -10.0 < east < 0.0      # between the ground and apogee values

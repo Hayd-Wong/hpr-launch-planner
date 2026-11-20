@@ -49,5 +49,6 @@ if __name__ == "__main__":
     args = [Path(a) for a in sys.argv[1:]]
     if not args:
         fixtures = ROOT / "tests" / "fixtures" / "ork"
-        args = [fixtures / "drago_3_xl.ork", *sorted((fixtures / "openrocket_24.12").glob("*.ork"))]
+        own = [p for p in [fixtures / "drago_3_xl.ork", *sorted((fixtures / "private").glob("*.ork"))] if p.exists()]
+        args = [*own, *sorted((fixtures / "openrocket_24.12").glob("*.ork"))]
     raise SystemExit(main(args))

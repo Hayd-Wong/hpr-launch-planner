@@ -3,39 +3,39 @@ import gzip
 import pytest
 
 from launchplanner.ork import OrkFormatError, load_ork_bytes, load_ork_file
-from tests.conftest import DRAGO_PATH, inner_xml, make_zip
+from tests.conftest import DUAL_PATH, inner_xml, make_zip
 
 
 def test_zip_format_detected():
-    loaded = load_ork_file(DRAGO_PATH)
+    loaded = load_ork_file(DUAL_PATH)
     assert loaded.file_format == "zip"
     assert loaded.inner_name == "rocket.ork"
     assert loaded.xml.lstrip().startswith(b"<?xml")
 
 
 def test_gzip_format_detected():
-    xml = inner_xml(DRAGO_PATH)
+    xml = inner_xml(DUAL_PATH)
     loaded = load_ork_bytes(gzip.compress(xml))
     assert loaded.file_format == "gzip"
     assert loaded.xml == xml
 
 
 def test_plain_xml_detected():
-    xml = inner_xml(DRAGO_PATH)
+    xml = inner_xml(DUAL_PATH)
     loaded = load_ork_bytes(xml)
     assert loaded.file_format == "xml"
     assert loaded.xml == xml
 
 
 def test_plain_xml_with_bom_and_whitespace():
-    xml = b"\xef\xbb\xbf\n  " + inner_xml(DRAGO_PATH)
+    xml = b"\xef\xbb\xbf\n  " + inner_xml(DUAL_PATH)
     assert load_ork_bytes(xml).file_format == "xml"
 
 
 def test_zip_with_nonstandard_entry_name_and_decals():
-    data = make_zip(inner_xml(DRAGO_PATH), name="Drago.ork", extra={"decals/fin.png": b"\x89PNG"})
+    data = make_zip(inner_xml(DUAL_PATH), name="Dual.ork", extra={"decals/fin.png": b"\x89PNG"})
     loaded = load_ork_bytes(data)
-    assert loaded.inner_name == "Drago.ork"
+    assert loaded.inner_name == "Dual.ork"
     assert loaded.other_entries == ["decals/fin.png"]
 
 
