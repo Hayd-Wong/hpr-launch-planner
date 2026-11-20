@@ -124,7 +124,7 @@ def apogee_state(model: WeathercockModel | None, analysis: SimAnalysis, profile:
     top = max(model.calibration_winds_ms, default=0.0)
     if top and speed > EXTRAPOLATION_WARN_RATIO * top:
         state.notes.append(
-            f"Planning wind ({speed:.1f} m/s) is more than {EXTRAPOLATION_WARN_RATIO:g}x the sim's wind "
-            f"({top:.1f} m/s); weathercocking is extrapolated. Re-run OpenRocket near this wind for a better "
-            "estimate.")
+            f"Mean ascent wind ({speed / 0.44704:.0f} mph) is more than {EXTRAPOLATION_WARN_RATIO:g}x the sim's "
+            f"wind ({top / 0.44704:.1f} mph), so weathercocking is extrapolated. Save an OpenRocket sim near this "
+            "wind for a better estimate.")
     return state

@@ -1,0 +1,8 @@
+{
+  "nws_contact": "",
+  "cache_minutes": 15,
+  "layer_ft": 25,
+  "default_site": "crmrc",
+  "window_start_hour": 9,
+  "window_end_hour": 17
+}

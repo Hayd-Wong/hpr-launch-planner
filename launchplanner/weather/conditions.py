@@ -21,7 +21,10 @@ import copy
 from dataclasses import dataclass, field
 from datetime import datetime
 
+import numpy as np
+
 from ..atmosphere import Atmosphere
+from ..geo import wind_vector
 from ..units import c_to_k
 from ..wind import WindProfile
 from .cache import Fetched
@@ -141,18 +144,32 @@ def with_observation(c: HourlyConditions, obs: NwsObservation) -> HourlyConditio
     return out
 
 
-def adjust_profile(profile: WindProfile, wind_ms: float, from_deg: float) -> WindProfile:
-    """Scale and rotate a forecast profile so its 10 m wind matches a measurement.
+#: Height over which a surface measurement is blended into the forecast winds aloft (~1,000 ft).
+BLEND_TOP_M = 300.0
 
-    Keeps the forecast's shape aloft: every level is multiplied by V_meas / V_fcst(10 m) and
-    turned by theta_meas - theta_fcst(10 m).
+
+def adjust_profile(profile: WindProfile, wind_ms: float, from_deg: float,
+                   blend_top_m: float = BLEND_TOP_M) -> WindProfile:
+    """Match a forecast profile to a wind measured at the surface.
+
+    The difference between measured and forecast wind at 10 m is added near the ground and
+    tapered linearly to zero at blend_top_m:
+
+        W(h) = W_fcst(h) + w(h) * (W_meas - W_fcst(10 m)),   w = 1 below 10 m, 0 above blend_top_m
+
+    Above that the forecast winds aloft are kept unchanged, because one surface reading says
+    little about the wind 1,000 ft up. (Scaling the whole profile by V_meas / V_fcst instead would
+    blow up the winds aloft whenever the forecast surface wind is light.)
     """
-    speed, direction = profile.speed_direction_at(SURFACE_HEIGHT_M)
-    if speed < 0.3:   # a calm forecast has no meaningful shape to keep
-        return WindProfile.constant(wind_ms, from_deg, "measured at field")
-    turned = profile.scaled(wind_ms / speed).rotated(from_deg - direction)
-    return WindProfile(turned.height_agl_m, turned.east_ms, turned.north_ms,
-                       f"forecast shape scaled to field measurement ({profile.source})")
+    me, mn = wind_vector(wind_ms, from_deg)
+    fe, fn = profile.at(SURFACE_HEIGHT_M)
+    de, dn = me - fe, mn - fn
+    heights = np.unique(np.concatenate([profile.height_agl_m,
+                                        [0.0, SURFACE_HEIGHT_M, 0.5 * blend_top_m, blend_top_m]]))
+    e, n = profile.at(heights)
+    w = np.clip((blend_top_m - heights) / (blend_top_m - SURFACE_HEIGHT_M), 0.0, 1.0)
+    return WindProfile(heights, e + w * de, n + w * dn,
+                       f"field measurement blended into {profile.source or 'forecast'} (to {blend_top_m:.0f} m)")
 
 
 def manual_conditions(time: datetime, wind_ms: float, wind_from_deg: float, *, gust_ms: float | None = None,
@@ -160,10 +177,10 @@ def manual_conditions(time: datetime, wind_ms: float, wind_from_deg: float, *, g
                       **overrides) -> HourlyConditions:
     """Conditions from a field measurement (or when the APIs are down).
 
-    With a forecast `base` and keep_forecast_shape=True, the forecast profile is scaled
-    and rotated to match the measured surface wind. Otherwise the wind is constant with
-    height. Other fields (temperature_c, sky_cover_pct, ceiling_m, precip_pct, visibility_m)
-    can be passed as keywords.
+    With a forecast `base` and keep_forecast_shape=True, the measurement is blended into the
+    forecast profile near the ground (see adjust_profile) and the forecast winds aloft are kept.
+    Otherwise the wind is constant with height. Other fields (temperature_c, sky_cover_pct,
+    ceiling_m, precip_pct, visibility_m) can be passed as keywords.
     """
     c = copy.copy(base) if base is not None else HourlyConditions(time=time)
     c.time = time

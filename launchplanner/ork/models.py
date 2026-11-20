@@ -67,8 +67,9 @@ class DeploySettings:
     delay_s: float = 0.0
 
     def describe(self) -> str:
+        """Plain-language deploy setting, in feet (the UI is imperial)."""
         if self.event == "altitude" and self.altitude_m is not None:
-            text = f"at {self.altitude_m:.0f} m AGL"
+            text = f"at {self.altitude_m / 0.3048:.0f} ft AGL"
         elif self.event == "ejection":
             text = "on motor ejection"
         else:

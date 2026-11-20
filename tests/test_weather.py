@@ -177,16 +177,30 @@ def test_observation_replaces_surface_values(merged):
     assert "KFSO observation" in c.sources[-1]
 
 
-def test_manual_wind_keeps_forecast_shape(merged):
+def test_manual_wind_blends_into_forecast_aloft(merged):
     _, _, hours = merged
     base = hours[18]
     c = manual_conditions(base.time, 6.0, 300.0, gust_ms=9.0, base=base)
     assert c.manual
     speed, direction = c.wind_profile.speed_direction_at(10.0)
     assert speed == pytest.approx(6.0) and direction == pytest.approx(300.0)
-    ratio_fcst = base.wind_profile.speed_direction_at(1000.0)[0] / base.wind_profile.speed_direction_at(10.0)[0]
-    ratio_manual = c.wind_profile.speed_direction_at(1000.0)[0] / 6.0
-    assert ratio_manual == pytest.approx(ratio_fcst)
+    # Above ~1,000 ft the forecast winds aloft are kept as they were.
+    for h in (300.0, 1000.0, 3000.0):
+        assert c.wind_profile.at(h) == pytest.approx(base.wind_profile.at(h))
+    # Halfway up the blend, half of the surface correction remains.
+    fe, fn = base.wind_profile.at(155.0)
+    me, mn = c.wind_profile.at(155.0)
+    from launchplanner.geo import wind_vector
+    de = wind_vector(6.0, 300.0)[0] - base.wind_profile.at(10.0)[0]
+    assert me - fe == pytest.approx(0.5 * de, rel=1e-6)
+
+
+def test_light_forecast_surface_does_not_inflate_winds_aloft():
+    """A 3x stronger measured surface wind must not triple the wind 2,000 ft up."""
+    fcst = WindProfile.from_speed_direction([10.0, 600.0], [1.0, 8.0], [270.0, 270.0])
+    out = adjust_profile(fcst, 3.0, 270.0)
+    assert out.speed_direction_at(10.0)[0] == pytest.approx(3.0)
+    assert out.speed_direction_at(600.0)[0] == pytest.approx(8.0)
 
 
 def test_manual_wind_constant_without_forecast():
@@ -196,9 +210,11 @@ def test_manual_wind_constant_without_forecast():
     assert c.temperature_c == 8.0
 
 
-def test_calm_forecast_shape_not_scaled():
+def test_calm_forecast_gets_measured_wind_near_ground():
     calm = WindProfile.constant(0.1, 0.0)
-    assert adjust_profile(calm, 5.0, 90.0).speed_direction_at(500.0) == pytest.approx((5.0, 90.0))
+    out = adjust_profile(calm, 5.0, 90.0)
+    assert out.speed_direction_at(5.0) == pytest.approx((5.0, 90.0))
+    assert out.speed_direction_at(500.0)[0] == pytest.approx(0.1)
 
 
 def test_dewpoint_spread_cloud_base():

@@ -238,10 +238,13 @@ def check_rail_exit(p: Prediction | None, rail_name: str | None, t: dict) -> lis
                 CheckResult("rail_aoa", "Rail-exit angle of attack", NA, "-", why)]
     r = p.rail
     fps = ms_to_fps(r.velocity_ms)
-    rail = f"{rail_name or 'rail'} ({m_to_ft(r.rail_length_m):.0f} ft)"
+    rail = rail_name if rail_name and "ft" in rail_name else f"{m_to_ft(r.rail_length_m):.0f} ft rail"
+    how = {"sim time series": "",
+           "sim time series (past the sim's rail end, free-flight speed)":
+               " Read from the sim past the end of its shorter rail."}.get(r.method, f" ({r.method}).")
     out = [CheckResult("rail_exit", "Rail exit speed", WARN if fps < t["rail_exit_warn_fps"] else PASS,
                        f"{fps:.0f} ft/s",
-                       f"{fps:.0f} ft/s off the {rail} (guideline {t['rail_exit_warn_fps']:.0f} ft/s; {r.method}).",
+                       f"{fps:.0f} ft/s off the {rail} (guideline {t['rail_exit_warn_fps']:.0f} ft/s).{how}",
                        src)]
     if r.aoa_deg is None:
         out.append(CheckResult("rail_aoa", "Rail-exit angle of attack", NA, "-", "No surface wind."))
