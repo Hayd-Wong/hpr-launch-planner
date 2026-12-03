@@ -1,6 +1,6 @@
 # HPR Launch Planner
 
-[![tests](https://github.com/Hide-In-Minion/hpr-launch-planner/actions/workflows/tests.yml/badge.svg)](https://github.com/Hide-In-Minion/hpr-launch-planner/actions/workflows/tests.yml)
+[![tests](https://github.com/Hayd-Wong/hpr-launch-planner/actions/workflows/tests.yml/badge.svg)](https://github.com/Hayd-Wong/hpr-launch-planner/actions/workflows/tests.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A launch-day planning tool for high-power rocket flights. It reads the rocket you designed in
@@ -46,7 +46,7 @@ You don't need to know any programming.
    On Windows, tick **"Add python.exe to PATH"** in the installer.
 2. **Download the planner.** On this GitHub page, click the green **Code** button, choose
    **Download ZIP**, and unzip it wherever you like. Git users can run
-   `git clone https://github.com/Hide-In-Minion/hpr-launch-planner.git` instead.
+   `git clone https://github.com/Hayd-Wong/hpr-launch-planner.git` instead.
 3. **Start it.**
    - **Mac:** double-click `run.command`. The first time, macOS may refuse to open it; if so,
      right-click it, choose **Open**, then **Open** again.
